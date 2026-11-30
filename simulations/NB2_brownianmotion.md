@@ -346,11 +346,14 @@ energy_tot = []
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    #energy_tot.append(kin_energy)
-    ### YOUR CODE HERE ###
+    totale_energie = sum(p.kin_energy for p in particles)
+    energy_tot.append(totale_energie)
+
 
 # plot de figuur van de kinetische energie als functie van de tijd. 
-### YOUR CODE HERE ###
+x = np.arange(100)
+plt.plot(x, energy_tot, 'r.', ms='3')
+plt.ylim(19.999999999999, 20.000000000001)
 ```
 
 ```{exercise} 
@@ -359,8 +362,9 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+Orde van grootte = $10^{-12} $
+
+De oorzaak is denk ik de orde van grootte van de tijdstap DT
 ```
 
 
@@ -385,6 +389,7 @@ def handle_collisions(particles):
 :label: ex-recap-10
 
 Leg uit wat deze code precies doet. 
+Als een deeltje in een bepaalde tijdsstap al gebotst heeft, wordt hij op een ignorelist gezet zodat hij niet opnieuw botst.
 
 Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een derde deeltje afbewegen en tegelijk zouden botsen.
 - Laat zien dat 'slechts' twee deeltjes een interactie met elkaar aan gaan.
@@ -392,6 +397,19 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 - Voor wie een uitdaging wil: maak een grafiek met het aantal botsingen per tijdseenheid. Dit om bovenstaande benadering verder te verantwoorden.
 ```
 
+```python
+def handle_collisions(particles):
+    ignore_list = []
+    for i, p1 in enumerate(particles):
+        if p1 in ignore_list:
+            continue
+        for j, p2 in enumerate(particles):
+            if p1 is p2:
+                continue                
+            if collide_detection(particles[i], particles[j]):
+                particle_collision(particles[i], particles[j])
+
+```
 
 ````{tip} Nog sneller
 Er is een manier om je script nog sneller te maken. 
@@ -536,6 +554,7 @@ for i in range(N-1):
     pos = Box_length_0*np.random.uniform(-1,1,2)
     particles.append(ParticleClass(m=1.0, v=[vx, vy], r = pos, R=.5,c='blue')) 
 
+# Toevoegen van een zwaar deeltje in het midden van de box, zonder snelheid
 particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
 
 ```
@@ -548,7 +567,7 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
-### YOUR CODE HERE ###
+Er wordt een los deeltje aan toegevoegd, veel zwaarder dan de andere, zonder snelheid, positie is 0,0. Hij is wel even groot.
 ```
 
 
@@ -571,9 +590,9 @@ plt.ylim(-Box_length_0,Box_length_0)
 
 for particle, particle_object in enumerate(particles):
     plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
-    # plt.arrow(particle_object.r[0],particle_object.r[1], 
-    #           particle_object.v[0],particle_object.v[1], 
-    #           head_width=0.05, head_length=0.1, color='red')
+    plt.arrow(particle_object.r[0],particle_object.r[1], 
+              particle_object.v[0],particle_object.v[1],        
+              head_width=0.05, head_length=0.1, color='red')
 plt.show()
 
 ```
@@ -587,7 +606,7 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-### YOUR CODE HERE ###
+Deze code geeft snelheidsvectoren weer in de plot. De snelheid wordt overal gelijk gemaakt met de stelling van pythagoras. Je kiest een random vx, maar dan laat je vy afhangen van vx, zodat je overal een even grote snelheid krijgt.  
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
@@ -756,7 +775,9 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-### YOUR CODE HERE ###
+De tracking van het lichte deeltje is veel schokkeriger en abrupter, wat logisch is natuurlijk, want die wordt makkelijk veranderd van richting. Het zware deeltje heeft dit veel minder. 
+
+Wat mij verder opvalt, is dat het zware massadeeltje niet gereset wordt naar (0,0), maar verdergaat vanwaar hij komt.
 ```
 
 
